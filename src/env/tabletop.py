@@ -320,15 +320,17 @@ class TabletopEnv:
         return np.array([x, y, self.block_half], dtype=np.float32)
 
     def _try_grasp(self) -> None:
-        if not self.use_pybullet:
-            target_color = getattr(self.task, "color", None) or getattr(self.task, "top_color", None)
-            if target_color in self.block_colors:
-                pos = self.get_block_position(target_color)
-                xy_distance = np.linalg.norm(pos[:2] - self.end_effector_position[:2])
-                z_distance = abs(float(pos[2] - self.end_effector_position[2]))
-                if xy_distance <= 0.25 and z_distance <= 0.14:
-                    self.grasped_color = target_color
-                    return
+        """Attach the nearest block if the gripper is actually on top of it.
+
+        There used to be a branch here that ran only without pybullet and that
+        grabbed the task's own target colour at an xy distance of up to 0.25
+        metres. The workspace is 0.44 metres wide, so that test was satisfied
+        everywhere on the table and the only real constraint was the height.
+        Pickup success then meant the gripper closed at all, not that the policy
+        had found the block, and it also let the task hand the policy the answer
+        by reading the target colour off the task object. Both modes now use the
+        same physical proximity rule.
+        """
         best_color = None
         best_distance = 1e9
         for color in self.block_colors:
@@ -357,22 +359,39 @@ class TabletopEnv:
         if support is not None:
             base = self.get_block_position(support)
             pos = np.array([base[0], base[1], base[2] + self.block_size], dtype=np.float32)
-        elif pos[2] <= 0.075:
+        else:
+            # Nothing underneath, so the block rests on the table. It used to be
+            # left floating at its release height whenever that was above 0.075,
+            # because neither mode has gravity, and a block abandoned in mid air
+            # kept satisfying the pickup height check forever.
             pos[2] = self.block_half
         self.set_block_position(color, pos)
         self.grasped_color = None
 
     def _support_block_below(self, color: str, pos: np.ndarray) -> str | None:
+        """Find the block this one would land on.
+
+        Two corrections over the original. It returns the nearest candidate
+        rather than whichever colour happened to come first in the list, which
+        matters as soon as two blocks are within the radius of each other. And
+        the candidate has to be below the block being released, so a block
+        cannot come to rest on something floating above it.
+        """
         if self.end_effector_position[2] > 0.11:
             return None
+        best = None
+        best_distance = 1e9
         for other in self.block_colors:
             if other == color:
                 continue
             other_pos = self.get_block_position(other)
-            xy_distance = np.linalg.norm(pos[:2] - other_pos[:2])
-            if xy_distance <= 0.05:
-                return other
-        return None
+            if float(other_pos[2]) > float(pos[2]):
+                continue
+            xy_distance = float(np.linalg.norm(pos[:2] - other_pos[:2]))
+            if xy_distance <= 0.05 and xy_distance < best_distance:
+                best = other
+                best_distance = xy_distance
+        return best
 
     def _push_nearby_blocks(self, delta: np.ndarray) -> None:
         if self.end_effector_position[2] > 0.06:
@@ -455,11 +474,25 @@ class TabletopEnv:
         z_high = float(self.workspace_high[2])
         z_norm = (float(self.end_effector_position[2]) - z_low) / max(1e-6, z_high - z_low)
         radius = max(2, size // 48) + int((1.0 - np.clip(z_norm, 0.0, 1.0)) * max(3, size // 18))
-        image[
-            max(0, gy - radius) : min(size, gy + radius + 1),
-            max(0, gx - radius) : min(size, gx + radius + 1),
-            :,
-        ] = np.array([20, 20, 20], dtype=np.uint8)
+
+        # The marker is an outline rather than a filled square. It used to be
+        # filled, drawn last, and up to nine pixels across, while a block is
+        # four, so a carried block sitting at the end effector position was
+        # completely hidden behind it. Grasped and not grasped then produced
+        # byte identical frames, which makes the grasp state unobservable from
+        # a single image and the release action in the stack task impossible to
+        # learn. The outline keeps the size cue that encodes height and lets
+        # whatever is underneath show through the middle.
+        x0 = max(0, gx - radius)
+        x1 = min(size, gx + radius + 1)
+        y0 = max(0, gy - radius)
+        y1 = min(size, gy + radius + 1)
+        thickness = max(1, size // 64)
+        marker = np.array([20, 20, 20], dtype=np.uint8)
+        image[y0 : min(y1, y0 + thickness), x0:x1, :] = marker
+        image[max(y0, y1 - thickness) : y1, x0:x1, :] = marker
+        image[y0:y1, x0 : min(x1, x0 + thickness), :] = marker
+        image[y0:y1, max(x0, x1 - thickness) : x1, :] = marker
         return image
 
     def _workspace_to_pixel(self, x: float, y: float) -> tuple[int, int]:

@@ -111,9 +111,19 @@ class PickUpTask(BaseTask):
         return f"pick up the {self.color} block"
 
     def check_success(self, env) -> bool:
-        if not getattr(env, "use_pybullet", True) and getattr(env, "grasped_color", None) == self.color:
-            return bool(env.get_block_position(self.color)[2] >= 0.065)
-        return env.get_block_position(self.color)[2] >= self.lift_height
+        """The target block is held and lifted clear of the table.
+
+        This used to be two different rules. Without pybullet the bar was a
+        height of 0.065 with a grasp, and with pybullet it was the documented
+        lift_height of 0.11 with no grasp required at all. That meant the
+        published success rate was measured against an easier and undocumented
+        criterion than the one in the code, and that a block nudged upward
+        without ever being held counted as a successful pick. One rule now
+        applies in both modes, and it is the documented one.
+        """
+        if getattr(env, "grasped_color", None) != self.color:
+            return False
+        return bool(env.get_block_position(self.color)[2] >= self.lift_height)
 
     def get_scripted_policy(self, env) -> Callable[[dict | None], np.ndarray]:
         block = env.get_block_position(self.color)
