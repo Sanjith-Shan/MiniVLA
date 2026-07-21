@@ -38,14 +38,19 @@ def _load_task_object(task_name: str) -> Any | None:
         value = task_map[task_name]
         return value() if callable(value) else value
 
-    class_names = {
-        "pickup": "PickUp",
-        "pick_up": "PickUp",
-        "push": "Push",
-        "stack": "Stack",
-    }
-    cls = getattr(module, class_names.get(task_name, ""), None)
-    return cls() if callable(cls) else None
+    # There used to be a second lookup here that asked the tasks module for
+    # PickUp, Push and Stack. The classes are named PickUpTask, PushTask and
+    # StackTask, so getattr always returned None and this function never once
+    # produced a task object. Every collection run in this repository worked by
+    # falling through to the task name instead.
+    #
+    # Correcting the names revives the path rather than fixing it, and the path
+    # is wrong on two counts. It breaks any environment that accepts a task name
+    # but not a foreign task instance, and an environment that builds its own
+    # task owns that task's random state, so constructing a second one here
+    # gives the episode two independent generators. Returning None keeps the
+    # working behaviour and says why.
+    return None
 
 
 def _call_reset(env: Any, task_name: str, task_object: Any | None) -> Any:
@@ -57,7 +62,7 @@ def _call_reset(env: Any, task_name: str, task_object: Any | None) -> Any:
     ):
         try:
             return env.reset(*args, **kwargs)
-        except TypeError:
+        except (TypeError, AttributeError):
             continue
     return env.reset()
 
@@ -172,6 +177,7 @@ def collect_demonstrations(
     seed: int = 42,
     max_steps: int = 50,
     max_attempts: int | None = None,
+    action_noise: float = 0.0,
     render: bool = False,
     env_cls: type | None = None,
     progress_callback: Callable[[int, int], None] | None = None,
@@ -188,7 +194,7 @@ def collect_demonstrations(
     save_root = Path(save_dir)
     save_root.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
-    np.random.seed(seed)
+    noise_rng = np.random.default_rng(seed)
     if env_cls is None:
         env_cls = _load_default_env_class()
     if max_attempts is None:
@@ -205,6 +211,9 @@ def collect_demonstrations(
     collected = 0
     failed = 0
     attempts = 0
+    consecutive_errors = 0
+    error_limit = 25
+    error_counts: dict[str, int] = {}
     try:
         while collected < num_demos and attempts < max_attempts:
             attempts += 1
@@ -223,8 +232,24 @@ def collect_demonstrations(
                 for step_index in range(max_steps):
                     image = _get_image(obs, env)
                     action = _call_policy(policy, env, obs, step_index)
-                    next_obs, reward, done, info = _step_env(env, action)
+
+                    # Noise injected demonstrations, the DART style fix for
+                    # covariate shift. A policy trained only on the expert's own
+                    # trajectory sees nothing but states the expert visits, so
+                    # its first small error moves it somewhere it has no data
+                    # for and the errors compound. Executing a perturbed action
+                    # while recording the expert's response to the state that
+                    # was actually reached teaches recovery instead.
+                    executed = action
+                    if action_noise > 0.0:
+                        jitter = noise_rng.normal(0.0, action_noise, size=3).astype(np.float32)
+                        executed = np.asarray(action, dtype=np.float32).copy()
+                        executed[:3] = np.clip(executed[:3] + jitter, -0.05, 0.05)
+
+                    next_obs, reward, done, info = _step_env(env, executed)
                     images.append(image)
+                    # The label is always the expert action for the state that
+                    # was observed, never the perturbed one that was executed.
                     actions.append(action)
                     success = _check_success(env, info, task_object, reward, done)
                     dones.append(bool(done or success))
@@ -248,10 +273,29 @@ def collect_demonstrations(
                         progress_callback(collected, failed)
                 else:
                     failed += 1
-            except Exception:
+                    consecutive_errors = 0
+            except Exception as exc:  # noqa: BLE001 counted, surfaced, and re-raised if it never stops
+                # A blanket swallow here reported every real error as a policy
+                # failure, so an import error or a shape mismatch looked exactly
+                # like a hard task. Errors are now counted by type and a run
+                # that only ever raises stops instead of returning zero demos.
                 failed += 1
+                consecutive_errors += 1
+                error_counts[type(exc).__name__] = error_counts.get(type(exc).__name__, 0) + 1
+                if consecutive_errors >= error_limit:
+                    raise RuntimeError(
+                        f"Collection failed {consecutive_errors} times in a row. "
+                        f"Last error was {type(exc).__name__}. {exc}"
+                    ) from exc
                 continue
+            else:
+                consecutive_errors = 0
     finally:
         _close_env(env)
 
-    return {"collected": collected, "failed": failed, "attempts": attempts}
+    return {
+        "collected": collected,
+        "failed": failed,
+        "attempts": attempts,
+        "errors": error_counts,
+    }
