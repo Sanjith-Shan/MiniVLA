@@ -28,6 +28,7 @@ DEFAULT_WORDS = (
     "block",
     "to",
     "right",
+    "left",
     "on",
 )
 
@@ -192,23 +193,43 @@ class VLADataset(Dataset):
         trajectory = self.trajectories[sample.trajectory_index]
         image = trajectory.images[sample.timestep]
         action = trajectory.actions[sample.timestep].astype(np.float32, copy=True)
+        instruction = trajectory.instruction
 
         if self.transform is not None:
-            transformed = self.transform(image, action)
-            if isinstance(transformed, tuple):
-                image, action = transformed
-            else:
-                image = transformed
+            transformed = self._apply_transform(image, action, instruction)
+            image, action, instruction = transformed
 
         image_tensor = self._image_to_tensor(image)
         token_tensor = torch.as_tensor(
-            tokenize_instruction(trajectory.instruction, self.vocab, self.max_len),
+            tokenize_instruction(instruction, self.vocab, self.max_len),
             dtype=torch.long,
         )
         action_tensor = torch.as_tensor(action, dtype=torch.float32)
         if action_tensor.shape != (4,):
             raise ValueError("Expected action shape four")
         return image_tensor, token_tensor, action_tensor
+
+    def _apply_transform(self, image, action, instruction):
+        """Call the transform and normalise whatever shape it returns.
+
+        A transform that mirrors the scene has to mirror the direction word in
+        the instruction too, so the three value form is the supported one. The
+        shorter forms are accepted so an existing image only transform keeps
+        working.
+        """
+        try:
+            result = self.transform(image, action, instruction)
+        except TypeError:
+            result = self.transform(image, action)
+
+        if not isinstance(result, tuple):
+            return result, action, instruction
+        if len(result) == 2:
+            return result[0], result[1], instruction
+        if len(result) == 3:
+            new_action = action if result[1] is None else result[1]
+            return result[0], new_action, result[2]
+        raise ValueError("A transform must return one, two, or three values")
 
     @staticmethod
     def _image_to_tensor(image: np.ndarray | torch.Tensor) -> torch.Tensor:
@@ -218,15 +239,20 @@ class VLADataset(Dataset):
                 raise ValueError("Expected image tensor with three dimensions")
             if tensor.shape[0] != 3:
                 tensor = tensor.permute(2, 0, 1)
-            return tensor.float().clamp(0.0, 1.0)
+            tensor = tensor.float()
+            # Clamping a 0 to 255 tensor produces a white image. Scale it.
+            if tensor.max() > 1.0:
+                tensor = tensor / 255.0
+            return tensor.clamp(0.0, 1.0)
 
         array = np.asarray(image)
         if array.shape != (128, 128, 3):
             raise ValueError(f"Expected image shape 128 by 128 by 3. Got {array.shape}")
-        if array.dtype == np.uint8:
-            array = array.astype(np.float32) / 255.0
-        else:
-            array = np.clip(array.astype(np.float32), 0.0, 1.0)
+        needs_scaling = array.dtype == np.uint8 or float(array.max(initial=0.0)) > 1.0
+        array = array.astype(np.float32)
+        if needs_scaling:
+            array = array / 255.0
+        array = np.clip(array, 0.0, 1.0)
         return torch.from_numpy(array).permute(2, 0, 1).contiguous()
 
 
@@ -261,9 +287,10 @@ def create_train_val_datasets(
     max_len: int = 12,
 ) -> tuple[VLADataset, VLADataset | None]:
     train_files, val_files = split_trajectory_files(demo_dir, val_fraction, seed)
-    all_files = train_files + val_files
+    # Built from the training split only. Reading the validation instructions
+    # here would leak their token distribution into the training vocabulary.
     instructions = []
-    for path in all_files:
+    for path in train_files:
         with np.load(path, allow_pickle=False) as data:
             success = bool(np.asarray(data["success"]).item()) if "success" in data else True
             if success:
