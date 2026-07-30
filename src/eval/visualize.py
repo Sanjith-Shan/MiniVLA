@@ -7,15 +7,11 @@ import torch
 from PIL import Image, ImageDraw
 
 
-def _tokens(instruction: str) -> torch.Tensor:
-    try:
-        from src.data.dataset import tokenize_instruction
+def _tokens(instruction: str, vocab: dict[str, int] | None = None) -> torch.Tensor:
+    from src.data.dataset import tokenize_instruction
 
-        return torch.as_tensor(tokenize_instruction(instruction), dtype=torch.long).unsqueeze(0)
-    except Exception:
-        from src.model.language import tokenize
-
-        return torch.tensor([tokenize(instruction)], dtype=torch.long)
+    ids = tokenize_instruction(instruction, vocab)
+    return torch.as_tensor(ids, dtype=torch.long).unsqueeze(0)
 
 
 def _overlay(frame: np.ndarray, text: str) -> np.ndarray:
@@ -33,6 +29,7 @@ def record_rollout(
     save_path: str = "videos/rollout.gif",
     max_steps: int = 50,
     device: str | None = None,
+    vocab: dict[str, int] | None = None,
 ) -> bool:
     resolved = None if device in (None, "auto") else device
     device_obj = torch.device(resolved or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -44,15 +41,15 @@ def record_rollout(
     with torch.no_grad():
         for _ in range(max_steps):
             image = torch.from_numpy(obs["image"]).float().permute(2, 0, 1).unsqueeze(0) / 255.0
-            tokens = _tokens(obs["instruction"])
+            tokens = _tokens(obs["instruction"], vocab)
             action = model(image.to(device_obj), tokens.to(device_obj)).cpu().numpy()[0]
             obs, _, done, info = env.step(action.astype(np.float32))
             frames.append(_overlay(obs["image"], obs["instruction"]))
-            success = bool(info.get("success", done))
-            if success:
+            success = bool(info.get("success", False))
+            if success or done:
                 break
 
     output = Path(save_path)
     output.parent.mkdir(parents=True, exist_ok=True)
-    imageio.mimsave(output, frames, duration=0.12)
+    imageio.mimsave(output, frames, duration=120, loop=0)
     return success
