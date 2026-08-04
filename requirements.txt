@@ -7,3 +7,6 @@ matplotlib>=3.7
 imageio>=2.31
 tqdm>=4.65
 pytest>=7.0
+onnx>=1.15
+onnxruntime>=1.17
+openvino>=2024.0
