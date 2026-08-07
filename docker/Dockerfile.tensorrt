@@ -1,0 +1,69 @@
+# syntax=docker/dockerfile:1.7
+#
+# Pinned so the GPU numbers in docs/INFERENCE_A100.md can be reproduced.
+#
+# The version choice is not cosmetic. TensorRT 11 removed BuilderFlag.FP16 and
+# BuilderFlag.INT8 entirely, leaving TF32 as the only precision flag, and reduced
+# NetworkDefinitionCreationFlag to STRONGLY_TYPED. Precision there comes from the
+# ONNX graph and the implicit IInt8EntropyCalibrator2 path this repository uses
+# does not exist. src/inference/trt_engine.py targets the TensorRT 10 API, so the
+# base image is pinned to a 10.x release and the build asserts it.
+#
+# The 11.x wheels on PyPI are also CUDA 13 builds. On a CUDA 12.8 driver every
+# builder call fails with cudaError 35, which reads as a broken install rather
+# than a version mismatch. Verified on an A100 SXM4 80GB, driver 570.195.03.
+ARG TRT_IMAGE=nvcr.io/nvidia/tensorrt:25.01-py3
+FROM ${TRT_IMAGE}
+
+ARG TORCH_VERSION=2.8.0
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cu128
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    MPLBACKEND=Agg \
+    PYTHONPATH=/workspace/minivla
+
+WORKDIR /workspace/minivla
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git libgomp1 \
+ && rm -rf /var/lib/apt/lists/*
+
+# Fail early if the tag was retagged out from under us.
+RUN python3 -c "import tensorrt, sys; v = tensorrt.__version__; print('base image TensorRT', v); sys.exit(0 if v.startswith('10.') else 1)"
+
+COPY requirements.txt ./requirements.txt
+
+# torch first so requirements.txt sees it satisfied. The cpu onnxruntime is
+# removed because onnxruntime-gpu installs the same top level module, and
+# leaving both on disk gives a session that advertises CUDA and then runs on
+# the CPU without saying so.
+RUN python3 -m pip install --upgrade pip \
+ && python3 -m pip install --index-url "${TORCH_INDEX}" "torch==${TORCH_VERSION}" torchvision \
+ && python3 -m pip install -r requirements.txt \
+ && python3 -m pip uninstall -y onnxruntime || true
+
+# Cache the torchvision weights at build time. Without them the vision encoder
+# silently falls back to a hand written feature extractor and a ResNet-18
+# checkpoint will not load into it.
+RUN python3 -c "from torchvision.models import resnet18, ResNet18_Weights; resnet18(weights=ResNet18_Weights.DEFAULT)"
+
+COPY . .
+
+# Does not touch a device, so it runs on a GPU-less build host.
+RUN python3 - <<'PY'
+import tensorrt, torch, onnxruntime
+print("tensorrt", tensorrt.__version__)
+print("torch", torch.__version__, "cuda build", torch.version.cuda)
+print("onnxruntime", onnxruntime.__version__, onnxruntime.get_available_providers())
+PY
+
+LABEL org.opencontainers.image.title="MiniVLA TensorRT" \
+      org.opencontainers.image.description="Reproduces the GPU inference numbers in docs/INFERENCE_A100.md" \
+      org.opencontainers.image.source="https://github.com/Sanjith-Shan/MiniVLA"
+
+CMD ["python3", "scripts/bench_a100.py", "--batch-sizes", "1", "4", "16", "64"]
