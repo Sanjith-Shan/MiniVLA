@@ -107,7 +107,7 @@ def test_training_augmentation_flips_delta_x():
     image = np.zeros((128, 128, 3), dtype=np.uint8)
     action = np.asarray([0.03, 0.01, -0.02, 1.0], dtype=np.float32)
     transform = TrainingAugmentation(
-        resize_size=128,
+        max_shift=0,
         output_size=128,
         brightness=0.0,
         contrast=0.0,
@@ -132,7 +132,12 @@ def test_collector_saves_successful_trajectory_without_pybullet(tmp_path):
     )
     files = list(tmp_path.glob("*.npz"))
 
-    assert stats == {"collected": 1, "failed": 0, "attempts": 1}
+    assert stats["collected"] == 1
+    assert stats["failed"] == 0
+    assert stats["attempts"] == 1
+    # Errors are counted by exception type rather than folded into the failure
+    # count, so a real bug is distinguishable from a hard task.
+    assert stats["errors"] == {}
     assert len(files) == 1
     with np.load(files[0], allow_pickle=False) as data:
         assert data["images"].shape == (1, 128, 128, 3)
