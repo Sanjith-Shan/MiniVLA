@@ -1,0 +1,700 @@
+{
+  "generated_at": "2026-08-28 00:44:52 UTC",
+  "provenance": {
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "Apple M3 Pro",
+    "python_version": "3.12.7",
+    "cpu_hardware_label": "Apple M3 Pro (CPU)",
+    "gpu_hardware_label": "CUDA GPU (not available)",
+    "libraries": {
+      "torch": "2.8.0",
+      "torchvision": "0.23.0",
+      "numpy": "2.5.2",
+      "onnx": "1.22.0",
+      "onnxruntime": "1.22.0",
+      "openvino": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+      "tensorrt": null,
+      "pybullet": null
+    },
+    "runtimes": {
+      "torch_cpu": {
+        "name": "torch.cpu",
+        "available": true,
+        "reason": "",
+        "version": "2.8.0",
+        "details": {}
+      },
+      "torch_cuda": {
+        "name": "torch.cuda",
+        "available": false,
+        "reason": "no CUDA device is visible to torch on this machine",
+        "version": "2.8.0",
+        "details": {}
+      },
+      "onnxruntime_cpu": {
+        "name": "onnxruntime",
+        "available": true,
+        "reason": "",
+        "version": "1.22.0",
+        "details": {
+          "providers": [
+            "CoreMLExecutionProvider",
+            "AzureExecutionProvider",
+            "CPUExecutionProvider"
+          ]
+        }
+      },
+      "onnxruntime_cuda": {
+        "name": "onnxruntime.cuda",
+        "available": false,
+        "reason": "the installed onnxruntime build has no CUDAExecutionProvider",
+        "version": "1.22.0",
+        "details": {
+          "providers": [
+            "CoreMLExecutionProvider",
+            "AzureExecutionProvider",
+            "CPUExecutionProvider"
+          ]
+        }
+      },
+      "openvino_cpu": {
+        "name": "openvino",
+        "available": true,
+        "reason": "",
+        "version": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+        "details": {
+          "devices": [
+            "CPU"
+          ]
+        }
+      },
+      "tensorrt": {
+        "name": "tensorrt",
+        "available": false,
+        "reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+        "version": null,
+        "details": {}
+      },
+      "nvml": {
+        "name": "nvml",
+        "available": false,
+        "reason": "no nvml python binding is installed so power draw is not available",
+        "version": null,
+        "details": {}
+      }
+    },
+    "gpu_name": null,
+    "gpu_count": 0,
+    "driver_version": null,
+    "cuda_runtime_version": null,
+    "total_memory_bytes": null
+  },
+  "model": {
+    "checkpoint": "checkpoints/best.pt",
+    "loaded_weights": true,
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "vision_backbone": "fallback_cnn",
+    "vision_input_size": 128,
+    "trainable_parameters": 342852,
+    "total_parameters": 342852
+  },
+  "reference_lane": "pytorch_cpu_fp32",
+  "batch_sizes": [
+    1
+  ],
+  "settings": {
+    "onnx_path": "checkpoints/minivla.onnx",
+    "checkpoint_path": "checkpoints/best.pt",
+    "demo_dir": "data/demos_demo_v2",
+    "engine_dir": "checkpoints/trt",
+    "latency_iterations": 150,
+    "latency_warmup": 20,
+    "throughput_iterations": 20,
+    "accuracy_samples": 128,
+    "latency_observations": 32,
+    "rollout_episodes": 0,
+    "rollout_max_steps": 50
+  },
+  "lanes": [
+    {
+      "key": "pytorch_cpu_fp32",
+      "runtime": "PyTorch eager",
+      "device": "cpu",
+      "precision": "fp32",
+      "display": "PyTorch eager CPU",
+      "hardware": "Apple M3 Pro (CPU)",
+      "status": "measured",
+      "skip_reason": "",
+      "control_loop": {
+        "iterations": 150,
+        "warmup": 20,
+        "p50_ms": 5.446437455248088,
+        "p90_ms": 18.75649193534626,
+        "p99_ms": 137.66805958701275,
+        "mean_ms": 13.516052210082611,
+        "min_ms": 1.8103340407833457,
+        "max_ms": 165.55537504609674,
+        "control_rate_hz": 183.6062578918295,
+        "worst_case_rate_hz": 7.263849022059852
+      },
+      "stages": {
+        "preprocess_ms_p50": 0.1762289903126657,
+        "model_ms_p50": 3.7098125321790576,
+        "postprocess_ms_p50": 0.07537502096965909
+      },
+      "throughput": {
+        "1": {
+          "batch_size": 1,
+          "iterations": 20,
+          "batch_latency_p50_ms": 10.704166488721967,
+          "batch_latency_p99_ms": 169.67879644478666,
+          "samples_per_second": 93.42156636423879
+        }
+      },
+      "accuracy": {
+        "mean_abs_diff": 0.0,
+        "max_abs_diff": 0.0,
+        "mean_abs_diff_delta_xyz": 0.0,
+        "mean_abs_diff_gripper": 0.0,
+        "samples": 128
+      },
+      "rollout": null,
+      "power": {
+        "available": false,
+        "reason": "no nvml python binding is installed",
+        "mean_watts": "not available",
+        "peak_watts": "not available",
+        "energy_joules": "not available",
+        "peak_gpu_memory_mb": "not available"
+      },
+      "peak_gpu_memory_mb": "not available",
+      "torch_peak_allocated_mb": "not available",
+      "peak_process_memory_mb": 177.59375,
+      "model_size_bytes": 1378137
+    },
+    {
+      "key": "pytorch_cuda_fp32",
+      "runtime": "PyTorch eager",
+      "device": "cuda",
+      "precision": "fp32",
+      "display": "PyTorch eager CUDA",
+      "hardware": "CUDA GPU (not available)",
+      "status": "skipped",
+      "skip_reason": "no CUDA device is visible to torch on this machine",
+      "control_loop": null,
+      "stages": null,
+      "throughput": {},
+      "accuracy": null,
+      "rollout": null,
+      "power": null,
+      "peak_gpu_memory_mb": null,
+      "torch_peak_allocated_mb": null,
+      "peak_process_memory_mb": null,
+      "model_size_bytes": null
+    },
+    {
+      "key": "pytorch_cuda_fp16",
+      "runtime": "PyTorch eager",
+      "device": "cuda",
+      "precision": "fp16",
+      "display": "PyTorch eager CUDA",
+      "hardware": "CUDA GPU (not available)",
+      "status": "skipped",
+      "skip_reason": "no CUDA device is visible to torch on this machine",
+      "control_loop": null,
+      "stages": null,
+      "throughput": {},
+      "accuracy": null,
+      "rollout": null,
+      "power": null,
+      "peak_gpu_memory_mb": null,
+      "torch_peak_allocated_mb": null,
+      "peak_process_memory_mb": null,
+      "model_size_bytes": null
+    },
+    {
+      "key": "onnxruntime_cpu_fp32",
+      "runtime": "ONNX Runtime",
+      "device": "cpu",
+      "precision": "fp32",
+      "display": "ONNX Runtime CPU EP",
+      "hardware": "Apple M3 Pro (CPU)",
+      "status": "measured",
+      "skip_reason": "",
+      "control_loop": {
+        "iterations": 150,
+        "warmup": 20,
+        "p50_ms": 1.6198955127038062,
+        "p90_ms": 3.5512960865162313,
+        "p99_ms": 68.3759573881974,
+        "mean_ms": 3.6504837816270688,
+        "min_ms": 0.7338749710470438,
+        "max_ms": 114.87862502690405,
+        "control_rate_hz": 617.3237669699301,
+        "worst_case_rate_hz": 14.625023739303623
+      },
+      "stages": {
+        "preprocess_ms_p50": 0.21914549870416522,
+        "model_ms_p50": 1.6867295489646494,
+        "postprocess_ms_p50": 0.06958353333175182
+      },
+      "throughput": {
+        "1": {
+          "batch_size": 1,
+          "iterations": 20,
+          "batch_latency_p50_ms": 1.7534375074319541,
+          "batch_latency_p99_ms": 150.7385442312805,
+          "samples_per_second": 570.308320519833
+        }
+      },
+      "accuracy": {
+        "mean_abs_diff": 3.308529699097562e-07,
+        "max_abs_diff": 4.6193599700927734e-06,
+        "mean_abs_diff_delta_xyz": 5.63991875424108e-08,
+        "mean_abs_diff_gripper": 1.1542142601683736e-06,
+        "samples": 128
+      },
+      "rollout": null,
+      "power": {
+        "available": false,
+        "reason": "no nvml python binding is installed",
+        "mean_watts": "not available",
+        "peak_watts": "not available",
+        "energy_joules": "not available",
+        "peak_gpu_memory_mb": "not available"
+      },
+      "peak_gpu_memory_mb": "not available",
+      "torch_peak_allocated_mb": "not available",
+      "peak_process_memory_mb": 177.59375,
+      "model_size_bytes": 1406948
+    },
+    {
+      "key": "onnxruntime_cuda_fp32",
+      "runtime": "ONNX Runtime",
+      "device": "cuda",
+      "precision": "fp32",
+      "display": "ONNX Runtime CUDA EP",
+      "hardware": "CUDA GPU (not available)",
+      "status": "skipped",
+      "skip_reason": "the installed onnxruntime build has no CUDAExecutionProvider",
+      "control_loop": null,
+      "stages": null,
+      "throughput": {},
+      "accuracy": null,
+      "rollout": null,
+      "power": null,
+      "peak_gpu_memory_mb": null,
+      "torch_peak_allocated_mb": null,
+      "peak_process_memory_mb": null,
+      "model_size_bytes": null
+    },
+    {
+      "key": "openvino_cpu_fp32",
+      "runtime": "OpenVINO",
+      "device": "cpu",
+      "precision": "fp32",
+      "display": "OpenVINO CPU",
+      "hardware": "Apple M3 Pro (CPU)",
+      "status": "measured",
+      "skip_reason": "",
+      "control_loop": {
+        "iterations": 150,
+        "warmup": 20,
+        "p50_ms": 3.688979020807892,
+        "p90_ms": 23.5798166366294,
+        "p99_ms": 95.46063836314703,
+        "mean_ms": 9.188523091531048,
+        "min_ms": 1.2631670106202364,
+        "max_ms": 122.88958404678851,
+        "control_rate_hz": 271.0777140123173,
+        "worst_case_rate_hz": 10.475521818698146
+      },
+      "stages": {
+        "preprocess_ms_p50": 0.22029149113222957,
+        "model_ms_p50": 3.6269580014050007,
+        "postprocess_ms_p50": 0.07149996235966682
+      },
+      "throughput": {
+        "1": {
+          "batch_size": 1,
+          "iterations": 20,
+          "batch_latency_p50_ms": 6.694978976156563,
+          "batch_latency_p99_ms": 41.233060562517494,
+          "samples_per_second": 149.3656669515156
+        }
+      },
+      "accuracy": {
+        "mean_abs_diff": 1.6159233950929774e-07,
+        "max_abs_diff": 3.4570693969726562e-06,
+        "mean_abs_diff_delta_xyz": 3.9058125622659645e-08,
+        "mean_abs_diff_gripper": 5.291949491947889e-07,
+        "samples": 128
+      },
+      "rollout": null,
+      "power": {
+        "available": false,
+        "reason": "no nvml python binding is installed",
+        "mean_watts": "not available",
+        "peak_watts": "not available",
+        "energy_joules": "not available",
+        "peak_gpu_memory_mb": "not available"
+      },
+      "peak_gpu_memory_mb": "not available",
+      "torch_peak_allocated_mb": "not available",
+      "peak_process_memory_mb": 205.3125,
+      "model_size_bytes": 1406948
+    },
+    {
+      "key": "tensorrt_fp32",
+      "runtime": "TensorRT",
+      "device": "cuda",
+      "precision": "fp32",
+      "display": "TensorRT CUDA",
+      "hardware": "CUDA GPU (not available)",
+      "status": "skipped",
+      "skip_reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+      "control_loop": null,
+      "stages": null,
+      "throughput": {},
+      "accuracy": null,
+      "rollout": null,
+      "power": null,
+      "peak_gpu_memory_mb": null,
+      "torch_peak_allocated_mb": null,
+      "peak_process_memory_mb": null,
+      "model_size_bytes": null,
+      "engine_path": "checkpoints/trt/minivla_fp32.engine"
+    },
+    {
+      "key": "tensorrt_fp16",
+      "runtime": "TensorRT",
+      "device": "cuda",
+      "precision": "fp16",
+      "display": "TensorRT CUDA",
+      "hardware": "CUDA GPU (not available)",
+      "status": "skipped",
+      "skip_reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+      "control_loop": null,
+      "stages": null,
+      "throughput": {},
+      "accuracy": null,
+      "rollout": null,
+      "power": null,
+      "peak_gpu_memory_mb": null,
+      "torch_peak_allocated_mb": null,
+      "peak_process_memory_mb": null,
+      "model_size_bytes": null,
+      "engine_path": "checkpoints/trt/minivla_fp16.engine"
+    },
+    {
+      "key": "tensorrt_int8",
+      "runtime": "TensorRT",
+      "device": "cuda",
+      "precision": "int8",
+      "display": "TensorRT CUDA",
+      "hardware": "CUDA GPU (not available)",
+      "status": "skipped",
+      "skip_reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+      "control_loop": null,
+      "stages": null,
+      "throughput": {},
+      "accuracy": null,
+      "rollout": null,
+      "power": null,
+      "peak_gpu_memory_mb": null,
+      "torch_peak_allocated_mb": null,
+      "peak_process_memory_mb": null,
+      "model_size_bytes": null,
+      "engine_path": "checkpoints/trt/minivla_int8.engine"
+    }
+  ],
+  "cells": [
+    {
+      "runtime": "PyTorch eager",
+      "device": "cpu",
+      "precision": "fp32",
+      "batch_size": 1,
+      "hardware": "Apple M3 Pro (CPU)",
+      "status": "measured",
+      "skip_reason": "",
+      "batch_latency_p50_ms": 10.704166488721967,
+      "samples_per_second": 93.42156636423879,
+      "control_loop_p50_ms": 5.446437455248088,
+      "control_loop_p99_ms": 137.66805958701275,
+      "control_rate_hz": 183.6062578918295,
+      "action_mean_abs_diff_vs_fp32": 0.0,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": "not available",
+      "peak_process_memory_mb": 177.59375,
+      "mean_watts": "not available",
+      "model_size_bytes": 1378137
+    },
+    {
+      "runtime": "PyTorch eager",
+      "device": "cuda",
+      "precision": "fp32",
+      "batch_size": 1,
+      "hardware": "CUDA GPU (not available)",
+      "status": "not measured",
+      "skip_reason": "no CUDA device is visible to torch on this machine",
+      "batch_latency_p50_ms": null,
+      "samples_per_second": null,
+      "control_loop_p50_ms": null,
+      "control_loop_p99_ms": null,
+      "control_rate_hz": null,
+      "action_mean_abs_diff_vs_fp32": null,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": null,
+      "peak_process_memory_mb": null,
+      "mean_watts": "not available",
+      "model_size_bytes": null
+    },
+    {
+      "runtime": "PyTorch eager",
+      "device": "cuda",
+      "precision": "fp16",
+      "batch_size": 1,
+      "hardware": "CUDA GPU (not available)",
+      "status": "not measured",
+      "skip_reason": "no CUDA device is visible to torch on this machine",
+      "batch_latency_p50_ms": null,
+      "samples_per_second": null,
+      "control_loop_p50_ms": null,
+      "control_loop_p99_ms": null,
+      "control_rate_hz": null,
+      "action_mean_abs_diff_vs_fp32": null,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": null,
+      "peak_process_memory_mb": null,
+      "mean_watts": "not available",
+      "model_size_bytes": null
+    },
+    {
+      "runtime": "ONNX Runtime",
+      "device": "cpu",
+      "precision": "fp32",
+      "batch_size": 1,
+      "hardware": "Apple M3 Pro (CPU)",
+      "status": "measured",
+      "skip_reason": "",
+      "batch_latency_p50_ms": 1.7534375074319541,
+      "samples_per_second": 570.308320519833,
+      "control_loop_p50_ms": 1.6198955127038062,
+      "control_loop_p99_ms": 68.3759573881974,
+      "control_rate_hz": 617.3237669699301,
+      "action_mean_abs_diff_vs_fp32": 3.308529699097562e-07,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": "not available",
+      "peak_process_memory_mb": 177.59375,
+      "mean_watts": "not available",
+      "model_size_bytes": 1406948
+    },
+    {
+      "runtime": "ONNX Runtime",
+      "device": "cuda",
+      "precision": "fp32",
+      "batch_size": 1,
+      "hardware": "CUDA GPU (not available)",
+      "status": "not measured",
+      "skip_reason": "the installed onnxruntime build has no CUDAExecutionProvider",
+      "batch_latency_p50_ms": null,
+      "samples_per_second": null,
+      "control_loop_p50_ms": null,
+      "control_loop_p99_ms": null,
+      "control_rate_hz": null,
+      "action_mean_abs_diff_vs_fp32": null,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": null,
+      "peak_process_memory_mb": null,
+      "mean_watts": "not available",
+      "model_size_bytes": null
+    },
+    {
+      "runtime": "OpenVINO",
+      "device": "cpu",
+      "precision": "fp32",
+      "batch_size": 1,
+      "hardware": "Apple M3 Pro (CPU)",
+      "status": "measured",
+      "skip_reason": "",
+      "batch_latency_p50_ms": 6.694978976156563,
+      "samples_per_second": 149.3656669515156,
+      "control_loop_p50_ms": 3.688979020807892,
+      "control_loop_p99_ms": 95.46063836314703,
+      "control_rate_hz": 271.0777140123173,
+      "action_mean_abs_diff_vs_fp32": 1.6159233950929774e-07,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": "not available",
+      "peak_process_memory_mb": 205.3125,
+      "mean_watts": "not available",
+      "model_size_bytes": 1406948
+    },
+    {
+      "runtime": "TensorRT",
+      "device": "cuda",
+      "precision": "fp32",
+      "batch_size": 1,
+      "hardware": "CUDA GPU (not available)",
+      "status": "not measured",
+      "skip_reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+      "batch_latency_p50_ms": null,
+      "samples_per_second": null,
+      "control_loop_p50_ms": null,
+      "control_loop_p99_ms": null,
+      "control_rate_hz": null,
+      "action_mean_abs_diff_vs_fp32": null,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": null,
+      "peak_process_memory_mb": null,
+      "mean_watts": "not available",
+      "model_size_bytes": null
+    },
+    {
+      "runtime": "TensorRT",
+      "device": "cuda",
+      "precision": "fp16",
+      "batch_size": 1,
+      "hardware": "CUDA GPU (not available)",
+      "status": "not measured",
+      "skip_reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+      "batch_latency_p50_ms": null,
+      "samples_per_second": null,
+      "control_loop_p50_ms": null,
+      "control_loop_p99_ms": null,
+      "control_rate_hz": null,
+      "action_mean_abs_diff_vs_fp32": null,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": null,
+      "peak_process_memory_mb": null,
+      "mean_watts": "not available",
+      "model_size_bytes": null
+    },
+    {
+      "runtime": "TensorRT",
+      "device": "cuda",
+      "precision": "int8",
+      "batch_size": 1,
+      "hardware": "CUDA GPU (not available)",
+      "status": "not measured",
+      "skip_reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+      "batch_latency_p50_ms": null,
+      "samples_per_second": null,
+      "control_loop_p50_ms": null,
+      "control_loop_p99_ms": null,
+      "control_rate_hz": null,
+      "action_mean_abs_diff_vs_fp32": null,
+      "task_success_rate": null,
+      "task_success_delta_vs_fp32": null,
+      "peak_gpu_memory_mb": null,
+      "peak_process_memory_mb": null,
+      "mean_watts": "not available",
+      "model_size_bytes": null
+    }
+  ],
+  "engines": {
+    "builds": [],
+    "reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+    "hardware": "CUDA GPU (not available)",
+    "provenance": {
+      "platform": "macOS-26.5.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "Apple M3 Pro",
+      "python_version": "3.12.7",
+      "cpu_hardware_label": "Apple M3 Pro (CPU)",
+      "gpu_hardware_label": "CUDA GPU (not available)",
+      "libraries": {
+        "torch": "2.8.0",
+        "torchvision": "0.23.0",
+        "numpy": "2.5.2",
+        "onnx": "1.22.0",
+        "onnxruntime": "1.22.0",
+        "openvino": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+        "tensorrt": null,
+        "pybullet": null
+      },
+      "runtimes": {
+        "torch_cpu": {
+          "name": "torch.cpu",
+          "available": true,
+          "reason": "",
+          "version": "2.8.0",
+          "details": {}
+        },
+        "torch_cuda": {
+          "name": "torch.cuda",
+          "available": false,
+          "reason": "no CUDA device is visible to torch on this machine",
+          "version": "2.8.0",
+          "details": {}
+        },
+        "onnxruntime_cpu": {
+          "name": "onnxruntime",
+          "available": true,
+          "reason": "",
+          "version": "1.22.0",
+          "details": {
+            "providers": [
+              "CoreMLExecutionProvider",
+              "AzureExecutionProvider",
+              "CPUExecutionProvider"
+            ]
+          }
+        },
+        "onnxruntime_cuda": {
+          "name": "onnxruntime.cuda",
+          "available": false,
+          "reason": "the installed onnxruntime build has no CUDAExecutionProvider",
+          "version": "1.22.0",
+          "details": {
+            "providers": [
+              "CoreMLExecutionProvider",
+              "AzureExecutionProvider",
+              "CPUExecutionProvider"
+            ]
+          }
+        },
+        "openvino_cpu": {
+          "name": "openvino",
+          "available": true,
+          "reason": "",
+          "version": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+          "details": {
+            "devices": [
+              "CPU"
+            ]
+          }
+        },
+        "tensorrt": {
+          "name": "tensorrt",
+          "available": false,
+          "reason": "tensorrt is not installed on this machine. No module named 'tensorrt'",
+          "version": null,
+          "details": {}
+        },
+        "nvml": {
+          "name": "nvml",
+          "available": false,
+          "reason": "no nvml python binding is installed so power draw is not available",
+          "version": null,
+          "details": {}
+        }
+      },
+      "gpu_name": null,
+      "gpu_count": 0,
+      "driver_version": null,
+      "cuda_runtime_version": null,
+      "total_memory_bytes": null
+    }
+  },
+  "charts": []
+}

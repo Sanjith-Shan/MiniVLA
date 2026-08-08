@@ -1,0 +1,151 @@
+{
+  "builds": [
+    {
+      "precision": "fp32",
+      "engine_path": "checkpoints/trt/minivla_fp32.engine",
+      "build_seconds": 220.99782448261976,
+      "size_bytes": 47084452,
+      "reused_existing": false,
+      "min_batch": 1,
+      "opt_batch": 1,
+      "max_batch": 64,
+      "calibration_batch": null,
+      "tensorrt_version": "10.8.0.43",
+      "network_input_dtypes": {
+        "image": "torch.float32",
+        "instruction_tokens": "torch.int64"
+      },
+      "notes": [],
+      "hardware": "NVIDIA A100-SXM4-80GB (CUDA)"
+    },
+    {
+      "precision": "fp16",
+      "engine_path": "checkpoints/trt/minivla_fp16.engine",
+      "build_seconds": 489.20493941009045,
+      "size_bytes": 24292284,
+      "reused_existing": false,
+      "min_batch": 1,
+      "opt_batch": 1,
+      "max_batch": 64,
+      "calibration_batch": null,
+      "tensorrt_version": "10.8.0.43",
+      "network_input_dtypes": {
+        "image": "torch.float32",
+        "instruction_tokens": "torch.int64"
+      },
+      "notes": [],
+      "hardware": "NVIDIA A100-SXM4-80GB (CUDA)"
+    },
+    {
+      "precision": "int8",
+      "engine_path": "checkpoints/trt/minivla_int8.engine",
+      "build_seconds": 851.911812659353,
+      "size_bytes": 13795996,
+      "reused_existing": false,
+      "min_batch": 1,
+      "opt_batch": 1,
+      "max_batch": 64,
+      "calibration_batch": 8,
+      "tensorrt_version": "10.8.0.43",
+      "network_input_dtypes": {
+        "image": "torch.float32",
+        "instruction_tokens": "torch.int64"
+      },
+      "notes": [
+        "int8 calibration ran at batch 8"
+      ],
+      "hardware": "NVIDIA A100-SXM4-80GB (CUDA)"
+    }
+  ],
+  "hardware": "NVIDIA A100-SXM4-80GB (CUDA)",
+  "tensorrt_version": "10.8.0.43",
+  "calibration_cache": "checkpoints/trt/minivla_int8.cache",
+  "provenance": {
+    "platform": "Linux-6.8.0-59-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "AMD EPYC 7742 64-Core Processor",
+    "python_version": "3.12.3",
+    "cpu_hardware_label": "AMD EPYC 7742 64-Core Processor (CPU)",
+    "gpu_hardware_label": "NVIDIA A100-SXM4-80GB (CUDA)",
+    "libraries": {
+      "torch": "2.8.0+cu128",
+      "torchvision": "0.23.0+cu128",
+      "numpy": "2.1.2",
+      "onnx": "1.22.0",
+      "onnxruntime": "1.29.0",
+      "openvino": null,
+      "tensorrt": "10.8.0.43",
+      "pybullet": null
+    },
+    "runtimes": {
+      "torch_cpu": {
+        "name": "torch.cpu",
+        "available": true,
+        "reason": "",
+        "version": "2.8.0+cu128",
+        "details": {}
+      },
+      "torch_cuda": {
+        "name": "torch.cuda",
+        "available": true,
+        "reason": "",
+        "version": "2.8.0+cu128",
+        "details": {
+          "device_count": 1
+        }
+      },
+      "onnxruntime_cpu": {
+        "name": "onnxruntime",
+        "available": true,
+        "reason": "",
+        "version": "1.29.0",
+        "details": {
+          "providers": [
+            "TensorrtExecutionProvider",
+            "CUDAExecutionProvider",
+            "CPUExecutionProvider"
+          ]
+        }
+      },
+      "onnxruntime_cuda": {
+        "name": "onnxruntime.cuda",
+        "available": true,
+        "reason": "",
+        "version": "1.29.0",
+        "details": {
+          "providers": [
+            "TensorrtExecutionProvider",
+            "CUDAExecutionProvider",
+            "CPUExecutionProvider"
+          ]
+        }
+      },
+      "openvino_cpu": {
+        "name": "openvino",
+        "available": false,
+        "reason": "openvino is not installed. No module named 'openvino'",
+        "version": null,
+        "details": {}
+      },
+      "tensorrt": {
+        "name": "tensorrt",
+        "available": true,
+        "reason": "",
+        "version": "10.8.0.43",
+        "details": {}
+      },
+      "nvml": {
+        "name": "nvml",
+        "available": true,
+        "reason": "",
+        "version": "installed",
+        "details": {}
+      }
+    },
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_count": 1,
+    "driver_version": "570.195.03",
+    "cuda_runtime_version": "12.8",
+    "total_memory_bytes": 85095874560
+  }
+}

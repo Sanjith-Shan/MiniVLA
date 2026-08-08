@@ -1,0 +1,277 @@
+{
+  "hardware": {
+    "collected_at_utc": "2026-08-28T04:57:36Z",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "compute_capability": "8.0",
+    "total_memory_bytes": 85095874560,
+    "torch": "2.8.0+cu128",
+    "cuda_build": "12.8",
+    "tensorrt": "10.8.0.43",
+    "driver_version": "570.195.03",
+    "cotenant_processes_at_start": [
+      "1420410, 932 MiB",
+      "1826534, 938 MiB"
+    ],
+    "cotenant_processes_at_end": [
+      "1420410, 932 MiB",
+      "1847248, 1224 MiB"
+    ]
+  },
+  "rows": [
+    {
+      "backend": "pytorch_fp32",
+      "batch_size": 1,
+      "p50_ms": 2.4146240949630737,
+      "p99_ms": 95.92931365966797,
+      "throughput_per_s": 43.42802742439317,
+      "max_abs_action_error": 0.0,
+      "mean_abs_action_error": 0.0,
+      "peak_device_mem_bytes": 65348096,
+      "engine_bytes": null,
+      "power_w": 90.218
+    },
+    {
+      "backend": "pytorch_fp16_autocast",
+      "batch_size": 1,
+      "p50_ms": 2.986207962036133,
+      "p99_ms": 95.3829116821289,
+      "throughput_per_s": 38.985331660085606,
+      "max_abs_action_error": 0.0005078911781311035,
+      "mean_abs_action_error": 0.00014275964349508286,
+      "peak_device_mem_bytes": 65359360,
+      "engine_bytes": null,
+      "power_w": 92.29
+    },
+    {
+      "backend": "onnxruntime_cpu_fallback",
+      "batch_size": 1,
+      "p50_ms": 599.6124267578125,
+      "p99_ms": 901.5951538085938,
+      "throughput_per_s": 1.586981140756914,
+      "max_abs_action_error": 0.0006136894226074219,
+      "mean_abs_action_error": 0.0001591937616467476,
+      "peak_device_mem_bytes": 54575104,
+      "engine_bytes": null,
+      "power_w": 89.612
+    },
+    {
+      "backend": "tensorrt_fp32",
+      "batch_size": 1,
+      "p50_ms": 0.6966240108013153,
+      "p99_ms": 93.84166717529297,
+      "throughput_per_s": 130.90914808228524,
+      "max_abs_action_error": 0.003167867660522461,
+      "mean_abs_action_error": 0.0008128815097734332,
+      "peak_device_mem_bytes": 54575616,
+      "engine_bytes": 47084452,
+      "power_w": 89.612
+    },
+    {
+      "backend": "tensorrt_fp16",
+      "batch_size": 1,
+      "p50_ms": 0.5160479843616486,
+      "p99_ms": 88.64329528808594,
+      "throughput_per_s": 230.82931360624426,
+      "max_abs_action_error": 0.0073438286781311035,
+      "mean_abs_action_error": 0.0019052994903177023,
+      "peak_device_mem_bytes": 54575616,
+      "engine_bytes": 24292284,
+      "power_w": 89.612
+    },
+    {
+      "backend": "tensorrt_int8",
+      "batch_size": 1,
+      "p50_ms": 0.4147680103778839,
+      "p99_ms": 89.37583923339844,
+      "throughput_per_s": 270.14368981198885,
+      "max_abs_action_error": 0.1213921308517456,
+      "mean_abs_action_error": 0.04195241257548332,
+      "peak_device_mem_bytes": 54575616,
+      "engine_bytes": 13795996,
+      "power_w": 89.612
+    },
+    {
+      "backend": "pytorch_fp32",
+      "batch_size": 4,
+      "p50_ms": 2.3999359607696533,
+      "p99_ms": 95.5143051147461,
+      "throughput_per_s": 184.7388150515972,
+      "max_abs_action_error": 0.0,
+      "mean_abs_action_error": 0.0,
+      "peak_device_mem_bytes": 86316032,
+      "engine_bytes": null,
+      "power_w": 91.692
+    },
+    {
+      "backend": "pytorch_fp16_autocast",
+      "batch_size": 4,
+      "p50_ms": 3.131727933883667,
+      "p99_ms": 96.93904113769531,
+      "throughput_per_s": 129.04009763699398,
+      "max_abs_action_error": 0.0007157325744628906,
+      "mean_abs_action_error": 6.433944508899003e-05,
+      "peak_device_mem_bytes": 74771968,
+      "engine_bytes": null,
+      "power_w": 211.119
+    },
+    {
+      "backend": "tensorrt_fp32",
+      "batch_size": 4,
+      "p50_ms": 0.9285440146923065,
+      "p99_ms": 88.91474914550781,
+      "throughput_per_s": 571.5898673767261,
+      "max_abs_action_error": 0.00125962495803833,
+      "mean_abs_action_error": 0.00021493258827831596,
+      "peak_device_mem_bytes": 55165440,
+      "engine_bytes": 47084452,
+      "power_w": 98.257
+    },
+    {
+      "backend": "tensorrt_fp16",
+      "batch_size": 4,
+      "p50_ms": 0.662015974521637,
+      "p99_ms": 90.64921569824219,
+      "throughput_per_s": 573.2466661415091,
+      "max_abs_action_error": 0.005631923675537109,
+      "mean_abs_action_error": 0.0005901062395423651,
+      "peak_device_mem_bytes": 55165440,
+      "engine_bytes": 24292284,
+      "power_w": 92.018
+    },
+    {
+      "backend": "tensorrt_int8",
+      "batch_size": 4,
+      "p50_ms": 0.48848000168800354,
+      "p99_ms": 87.88060760498047,
+      "throughput_per_s": 994.3547176640205,
+      "max_abs_action_error": 0.09725171327590942,
+      "mean_abs_action_error": 0.02328796312212944,
+      "peak_device_mem_bytes": 55165440,
+      "engine_bytes": 13795996,
+      "power_w": 90.815
+    },
+    {
+      "backend": "pytorch_fp32",
+      "batch_size": 16,
+      "p50_ms": 2.535583972930908,
+      "p99_ms": 95.80931091308594,
+      "throughput_per_s": 578.8518142223289,
+      "max_abs_action_error": 0.0,
+      "mean_abs_action_error": 0.0,
+      "peak_device_mem_bytes": 172016640,
+      "engine_bytes": null,
+      "power_w": 140.27
+    },
+    {
+      "backend": "pytorch_fp16_autocast",
+      "batch_size": 16,
+      "p50_ms": 2.963760018348694,
+      "p99_ms": 96.20301055908203,
+      "throughput_per_s": 552.1304121241018,
+      "max_abs_action_error": 0.004823505878448486,
+      "mean_abs_action_error": 0.0002499296679161489,
+      "peak_device_mem_bytes": 129856000,
+      "engine_bytes": null,
+      "power_w": 120.303
+    },
+    {
+      "backend": "tensorrt_fp32",
+      "batch_size": 16,
+      "p50_ms": 4.3616321086883545,
+      "p99_ms": 94.31571197509766,
+      "throughput_per_s": 557.9931449857771,
+      "max_abs_action_error": 0.009674906730651855,
+      "mean_abs_action_error": 0.0005363377276808023,
+      "peak_device_mem_bytes": 57525760,
+      "engine_bytes": 47084452,
+      "power_w": 138.327
+    },
+    {
+      "backend": "tensorrt_fp16",
+      "batch_size": 16,
+      "p50_ms": 3.426784038543701,
+      "p99_ms": 94.17244720458984,
+      "throughput_per_s": 631.284719059089,
+      "max_abs_action_error": 0.016172587871551514,
+      "mean_abs_action_error": 0.001186415902338922,
+      "peak_device_mem_bytes": 57525760,
+      "engine_bytes": 24292284,
+      "power_w": 411.594
+    },
+    {
+      "backend": "tensorrt_int8",
+      "batch_size": 16,
+      "p50_ms": 0.682559996843338,
+      "p99_ms": 91.72576141357422,
+      "throughput_per_s": 2516.5943980604015,
+      "max_abs_action_error": 0.8105854988098145,
+      "mean_abs_action_error": 0.05627262592315674,
+      "peak_device_mem_bytes": 57525760,
+      "engine_bytes": 13795996,
+      "power_w": 95.95
+    },
+    {
+      "backend": "pytorch_fp32",
+      "batch_size": 64,
+      "p50_ms": 7.544496059417725,
+      "p99_ms": 94.56092834472656,
+      "throughput_per_s": 1223.0021550807514,
+      "max_abs_action_error": 0.0,
+      "mean_abs_action_error": 0.0,
+      "peak_device_mem_bytes": 516544000,
+      "engine_bytes": null,
+      "power_w": 253.139
+    },
+    {
+      "backend": "pytorch_fp16_autocast",
+      "batch_size": 64,
+      "p50_ms": 5.462800025939941,
+      "p99_ms": 97.31401824951172,
+      "throughput_per_s": 1574.212387758226,
+      "max_abs_action_error": 0.005788207054138184,
+      "mean_abs_action_error": 0.00022610303130932152,
+      "peak_device_mem_bytes": 356025344,
+      "engine_bytes": null,
+      "power_w": 92.018
+    },
+    {
+      "backend": "tensorrt_fp32",
+      "batch_size": 64,
+      "p50_ms": 89.6379508972168,
+      "p99_ms": 99.98336029052734,
+      "throughput_per_s": 1214.4902772498256,
+      "max_abs_action_error": 0.010026156902313232,
+      "mean_abs_action_error": 0.000538281281478703,
+      "peak_device_mem_bytes": 66968064,
+      "engine_bytes": 47084452,
+      "power_w": 139.195
+    },
+    {
+      "backend": "tensorrt_fp16",
+      "batch_size": 64,
+      "p50_ms": 4.308592081069946,
+      "p99_ms": 95.52579498291016,
+      "throughput_per_s": 1959.1747088328136,
+      "max_abs_action_error": 0.028550177812576294,
+      "mean_abs_action_error": 0.0011338407639414072,
+      "peak_device_mem_bytes": 66968064,
+      "engine_bytes": 24292284,
+      "power_w": 92.29
+    },
+    {
+      "backend": "tensorrt_int8",
+      "batch_size": 64,
+      "p50_ms": 1.98580801486969,
+      "p99_ms": 93.82134246826172,
+      "throughput_per_s": 3996.3294552566026,
+      "max_abs_action_error": 0.9175311923027039,
+      "mean_abs_action_error": 0.06529663503170013,
+      "peak_device_mem_bytes": 66968064,
+      "engine_bytes": 13795996,
+      "power_w": 138.469
+    }
+  ],
+  "unavailable": {
+    "onnxruntime_cuda": "the CUDAExecutionProvider failed to load on this image, it needs CUDA 13 and libcublasLt.so.13 while the driver here is CUDA 12.8. the session fell back to CPUExecutionProvider, so that row is a CPU number and is not comparable to the GPU rows"
+  }
+}

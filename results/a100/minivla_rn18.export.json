@@ -1,0 +1,95 @@
+{
+  "export": {
+    "checkpoint": "checkpoints/best_resnet18.pt",
+    "loaded_weights": true,
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "vision_backbone": "resnet18",
+    "vision_input_size": 224,
+    "trainable_parameters": 274372,
+    "total_parameters": 11450884,
+    "onnx_path": "checkpoints/minivla_rn18.onnx",
+    "opset": 17,
+    "size_bytes": 45802689,
+    "input_names": [
+      "image",
+      "instruction_tokens"
+    ],
+    "output_names": [
+      "action"
+    ],
+    "dynamic_axis": "batch"
+  },
+  "graph": {
+    "inputs": [
+      {
+        "name": "image",
+        "shape": [
+          "batch",
+          3,
+          128,
+          128
+        ]
+      },
+      {
+        "name": "instruction_tokens",
+        "shape": [
+          "batch",
+          12
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "action",
+        "shape": [
+          "batch",
+          4
+        ]
+      }
+    ],
+    "node_count": 96,
+    "initializer_count": 55,
+    "ir_version": 8,
+    "opset": [
+      {
+        "domain": "",
+        "version": 17
+      }
+    ]
+  },
+  "verification": {
+    "tolerance": 0.0001,
+    "max_abs_diff": 1.1086463928222656e-05,
+    "passed": true,
+    "per_batch": [
+      {
+        "batch_size": 1,
+        "max_abs_diff": 9.000301361083984e-06,
+        "shape": [
+          1,
+          4
+        ],
+        "within_tolerance": true
+      },
+      {
+        "batch_size": 4,
+        "max_abs_diff": 1.6093254089355469e-06,
+        "shape": [
+          4,
+          4
+        ],
+        "within_tolerance": true
+      },
+      {
+        "batch_size": 16,
+        "max_abs_diff": 1.1086463928222656e-05,
+        "shape": [
+          16,
+          4
+        ],
+        "within_tolerance": true
+      }
+    ]
+  }
+}
